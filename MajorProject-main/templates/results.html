@@ -1,0 +1,282 @@
+{% extends "layout.html" %}
+
+{% block title %}Analysis Results{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #007bff;
+        --secondary-color: #00b4d8;
+        --white: #ffffff;
+        --dark: #1a1a1a;
+        --light-text: #555;
+        --border-light: rgba(255, 255, 255, 0.5);
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --gradient: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    }
+
+    /* Apply a smoother background and font to the whole page */
+    body {
+        background: #f0f4f8; /* A simpler, clean background */
+        font-family: 'Poppins', sans-serif;
+        color: var(--dark);
+    }
+
+    .results-container {
+        max-width: 1200px;
+        margin: 3rem auto;
+        padding: 2rem;
+    }
+
+    .section-title {
+        font-size: 2.8rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 3rem;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    /* --- Enhanced Glassmorphism Card Style --- */
+    .result-card {
+        background: rgba(255, 255, 255, 0.65);
+        border-radius: 20px;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 8px 32px 0 var(--shadow-color);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-light);
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border 0.3s ease;
+        /* For staggered animation */
+        animation: fadeInUp 0.5s ease-out forwards;
+        animation-delay: calc(0.15s * var(--i, 1));
+        opacity: 0; /* Start hidden for animation */
+    }
+
+    .result-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.15);
+        border: 1px solid transparent;
+        /* Gradient border effect */
+        background-image: linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.65)), var(--gradient);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+    }
+
+    .result-card h4 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .result-card img {
+        width: 100%;
+        border-radius: 12px;
+        margin-top: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .result-card:hover img {
+        transform: scale(1.05);
+    }
+
+    /* --- Highly Enhanced Summary Card --- */
+    .summary-card {
+        grid-column: 1 / -1;
+        text-align: left;
+        background: var(--white);
+        border-radius: 20px;
+        padding: 2.5rem 3rem;
+        box-shadow: 0 10px 40px var(--shadow-color);
+        animation: fadeInUp 0.6s ease-out 0.8s forwards;
+        opacity: 0;
+        display: grid;
+        grid-template-columns: 1fr auto; /* Details on left, cost on right */
+        gap: 2rem;
+        align-items: center;
+    }
+
+    .summary-card h3 {
+        grid-column: 1 / -1; /* Title spans both columns */
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--dark);
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 1rem;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .summary-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 12px;
+    }
+
+    .summary-item .label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--light-text);
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .summary-item .value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark);
+    }
+    
+    .cost-highlight {
+        text-align: right;
+    }
+    
+    .cost-highlight .label {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--light-text);
+        margin-bottom: 0.5rem;
+    }
+
+    .cost-highlight .value {
+        font-size: 3rem;
+        font-weight: 700;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .action-link-wrapper {
+        grid-column: 1 / -1;
+        text-align: center;
+        margin-top: 1rem;
+    }
+    
+    .action-link {
+        display: inline-block;
+        padding: 1rem 2.5rem;
+        background: var(--gradient);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .action-link:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 10px 25px rgba(0, 123, 255, 0.4);
+    }
+    
+    .action-link i {
+        margin-left: 0.5rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .action-link:hover i {
+        transform: translateX(5px);
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .summary-card {
+            grid-template-columns: 1fr; /* Stack on mobile */
+            text-align: center;
+        }
+        .cost-highlight {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+    }
+</style>
+
+<div class="results-container">
+    <h2 class="section-title"><i class="fas fa-car-crash"></i>Analysis Report</h2>
+
+    <div class="results-grid">
+        <div class="result-card" style="--i: 1;">
+            <h4><i class="fas fa-search-location"></i> Detected Damage</h4>
+            <img src="{{ url_for('static', filename='results/' + result.det_image) }}" alt="Detection Image">
+        </div>
+
+        <div class="result-card" style="--i: 2;">
+            <h4><i class="fas fa-fire-alt"></i> Damage Heatmap</h4>
+            <img src="{{ url_for('static', filename='results/' + result.heatmap_image) }}" alt="Heatmap Image">
+        </div>
+
+        <div class="result-card" style="--i: 3;">
+            <h4><i class="fas fa-chart-line"></i> Severity Probability</h4>
+            <img src="data:image/png;base64,{{ result.graph_image }}" alt="Severity Graph">
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <h3>Damage & Cost Estimate</h3>
+
+        <div class="summary-details">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="label"><i class="fas fa-car"></i> Vehicle</div>
+                    <div class="value">{{ result.car }} {{ result.model }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label"><i class="fas fa-car-side"></i> Damaged Part</div>
+                    <div class="value">{{ result.body_part }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label"><i class="fas fa-exclamation-triangle"></i> Predicted Severity</div>
+                    <div class="value">{{ result.severity }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cost-highlight">
+            <div class="label">Estimated Repair Cost</div>
+            <div class="value">₹{{ "{:,.2f}".format(result.cost) }}</div>
+        </div>
+        
+        <div class="action-link-wrapper">
+             <a href="{{ url_for('claim_form', upload_id=result.id) }}" class="action-link">
+                Generate Insurance Claim <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

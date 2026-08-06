@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}Select Claim{% endblock %}
+
+{% block content %}
+<style>
+    .section-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1.5rem;
+        background: var(--white);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    th, td {
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+    th {
+        background-color: var(--secondary-color);
+    }
+    .action-btn {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background-color: var(--primary-color);
+        color: var(--white);
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 0.3s;
+    }
+    .action-btn:hover {
+        background-color: var(--primary-hover);
+    }
+</style>
+
+<div class="card">
+    <h2 class="section-title">Generate a PDF Claim</h2>
+    <p style="text-align: center; color: var(--text-light);">Please select a past analysis to generate your insurance claim form.</p>
+
+    {% if uploads %}
+    <table>
+        <thead>
+            <tr>
+                <th>Car & Model</th>
+                <th>Damaged Part</th>
+                <th>Severity</th>
+                <th>Est. Cost</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for upload in uploads %}
+            <tr>
+                <td>{{ upload.car }} {{ upload.model }}</td>
+                <td>{{ upload.body_part }}</td>
+                <td>{{ upload.severity }}</td>
+                <td>₹{{ upload.cost }}</td>
+                <td>
+                    <a href="{{ url_for('claim_form', upload_id=upload.id) }}" class="action-btn">Generate Claim</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; margin-top: 2rem;">You have no past analyses. Please upload an image first.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - FixMyRide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3b82f6; /* Blue 500 */
+            --primary-hover: #2563eb; /* Blue 600 */
+            /* NEW: RGB version for translucent effects */
+            --primary-rgb: 59, 130, 246; 
+            --secondary-color: #f3f4f6; /* Gray 100 */
+            --text-dark: #1f2937; /* Gray 800 */
+            --text-light: #6b7280; /* Gray 500 */
+            --border-color: #e5e7eb; /* Gray 200 */
+            --white: #ffffff;
+            --success: #10b981; /* Green 500 */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: var(--secondary-color);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* --- Navbar Enhancements --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--white);
+            /* UPDATED: Softer, more modern shadow */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        .navbar-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            margin: 0;
+        }
+        .navbar-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 0.25rem;
+            border-radius: 6px; /* Added for focus state */
+        }
+        .navbar-links a:hover, .navbar-links a.active {
+            color: var(--primary-color);
+        }
+        /* NEW: Better focus states for accessibility */
+        a:focus, button:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.4);
+        }
+
+        /* --- Profile Dropdown Enhancements --- */
+        .navbar-profile {
+            position: relative;
+        }
+        .profile-dropdown {
+            position: absolute;
+            top: 150%;
+            right: 0;
+            background: var(--white);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            border-radius: 8px;
+            width: 160px;
+            z-index: 10;
+            /* UPDATED: For smooth animation */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        }
+        .profile-dropdown.active {
+            /* UPDATED: For smooth animation */
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .profile-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: background-color 0.2s;
+            border-radius: 0; /* Override focus style radius inside dropdown */
+        }
+        .profile-dropdown a:first-child { border-radius: 8px 8px 0 0; }
+        .profile-dropdown a:last-child { border-radius: 0 0 8px 8px; }
+
+        .profile-dropdown a:hover {
+            background-color: var(--secondary-color);
+        }
+        .profile-icon {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+        .profile-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* --- Main Content --- */
+        main.container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* --- Chatbot Widget Enhancements --- */
+        .chat-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            /* UPDATED: Softer shadow */
+            box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 1000;
+            overflow: hidden;
+            background-color: var(--primary-color);
+        }
+        .chat-fab img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .chat-fab:hover {
+            transform: scale(1.1) translateY(-2px);
+            box-shadow: 0 8px 25px rgba(var(--primary-rgb), 0.4);
+        }
+        .chat-popup {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            max-width: 90%;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            flex-direction: column;
+            z-index: 1001;
+            overflow: hidden;
+            /* UPDATED: For smooth animation */
+            display: flex; /* Keep flex for layout */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        }
+        .chat-popup.active {
+            /* UPDATED: For smooth animation */
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .chat-messages {
+            flex-grow: 1; padding: 1rem; height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+        }
+        .chat-message { padding: 0.5rem 1rem; border-radius: 18px; max-width: 80%; line-height: 1.4; word-wrap: break-word; }
+        .user-msg { background-color: #e5e7eb; color: var(--text-dark); align-self: flex-end; border-bottom-right-radius: 4px; }
+        .bot-msg { background-color: var(--primary-color); color: white; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .chat-input-form { display: flex; border-top: 1px solid var(--border-color); padding: 0.5rem; }
+        .chat-input-form input { flex-grow: 1; border: none; padding: 0.75rem; outline: none; font-size: 1rem; border-radius: 8px;}
+        .chat-input-form button { background: none; border: none; color: var(--primary-color); font-size: 1.2rem; padding: 0 1rem; cursor: pointer; border-radius: 8px; }
+        
+        /* --- Language Switcher Styles --- */
+        .navbar-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .language-switcher {
+            -webkit-appearance: none; -moz-appearance: none; appearance: none;
+            background-color: transparent; border: 1px solid var(--border-color);
+            padding: 0.4rem 2rem 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1.2em;
+            transition: border-color 0.3s;
+        }
+        .language-switcher:hover { border-color: #c7c9cc; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">FixMyRide 🚗</a>
+        <ul class="navbar-links">
+            <li><a href="{{ url_for('index', lang=session.get('lang', 'en')) }}" class="{{ 'active' if request.endpoint in ['index', 'home'] else '' }}">{{ _('Home') }}</a></li>
+            <li><a href="{{ url_for('results', lang=session.get('lang', 'en')) }}" class="{{ 'active' if request.endpoint == 'results' else '' }}">{{ _('Results') }}</a></li>
+            <li><a href="{{ url_for('claims', lang=session.get('lang', 'en')) }}" class="{{ 'active' if request.endpoint in ['claims', 'claim_form'] else '' }}">{{ _('Claim PDF') }}</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <select id="language-switcher" class="language-switcher">
+                <option value="en" {% if session.get('lang', 'en') == 'en' %}selected{% endif %}>English</option>
+                <option value="hi" {% if session.get('lang', 'en') == 'hi' %}selected{% endif %}>हिन्दी</option>
+                <option value="te" {% if session.get('lang', 'en') == 'te' %}selected{% endif %}>తెలుగు</option>
+            </select>
+            <div class="navbar-profile">
+                <i class="fas fa-user-circle profile-icon" id="profile-icon" title="{{ _('Profile options') }}"></i>
+                <div class="profile-dropdown" id="profile-dropdown">
+                    <a href="{{ url_for('profile', lang=session.get('lang', 'en')) }}"><i class="fas fa-user-edit"></i> {{ _('Edit Profile') }}</a>
+                    <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> {{ _('Logout') }}</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="chat-fab" id="chat-fab" title="{{ _('Chat with AI Assistant') }}">
+        <img src="{{ url_for('static', filename='images/image.png') }}" alt="Chatbot Icon">
+    </div>
+
+    <div class="chat-popup" id="chat-popup">
+        <div class="chat-header">
+            {{ _('FixMyRide Assistant') }}
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-message bot-msg">{{ _("Hello! I'm your AI assistant. How can I help you today?") }}</div>
+        </div>
+        <form class="chat-input-form" id="chat-form">
+            <input type="text" id="user-input" placeholder="{{ _('Type a message...') }}" autocomplete="off" required>
+            <button type="submit" title="{{ _('Send message') }}"><i class="fas fa-paper-plane"></i></button>
+        </form>
+    </div>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    
+<script>
+    // Note: The JavaScript logic for toggling classes doesn't need to change.
+    // The new CSS handles the smooth animations automatically when the 'active' class is added or removed.
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileIcon = document.getElementById('profile-icon');
+        const profileDropdown = document.getElementById('profile-dropdown');
+
+        profileIcon.addEventListener('click', function(event) {
+            event.stopPropagation(); 
+            profileDropdown.classList.toggle('active');
+        });
+
+        window.addEventListener('click', function(event) {
+            if (profileDropdown.classList.contains('active')) {
+                profileDropdown.classList.remove('active');
+            }
+        });
+    });
+
+    // Chatbot Script (No changes needed)
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatFab = document.getElementById('chat-fab');
+        const chatPopup = document.getElementById('chat-popup');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        chatFab.addEventListener('click', function() {
+            chatPopup.classList.toggle('active');
+        });
+
+        chatForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const message = userInput.value.trim();
+            if (message === '') return;
+            appendMessage(message, 'user');
+            userInput.value = '';
+            fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => { appendMessage(data.reply, 'bot'); })
+            .catch(error => {
+                console.error('Error:', error);
+                appendMessage('Sorry, something went wrong. Please try again.', 'bot');
+            });
+        });
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', sender + '-msg');
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+
+    // Language Switcher Script (No changes needed)
+    document.addEventListener('DOMContentLoaded', function() {
+        const langSwitcher = document.getElementById('language-switcher');
+        langSwitcher.addEventListener('change', function() {
+            const selectedLang = this.value;
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('lang', selectedLang);
+            window.location.href = currentUrl.toString();
+        });
+    });
+</script>
+</body>
+</html>

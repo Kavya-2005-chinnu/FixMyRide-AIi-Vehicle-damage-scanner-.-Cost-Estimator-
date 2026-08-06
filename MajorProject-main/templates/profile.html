@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+
+{% block title %}Your Profile{% endblock %}
+
+{% block content %}
+<style>
+    .profile-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+    }
+    .profile-form-card, .profile-history-card {
+        background: var(--white);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .profile-form-card h2, .profile-history-card h2 {
+        margin-top: 0;
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+    .submit-btn {
+        width: 100%;
+        padding: 0.8rem;
+        background-color: var(--success);
+        color: var(--white);
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .submit-btn:hover {
+        opacity: 0.9;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 0.8rem;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+    th {
+        background-color: var(--secondary-color);
+    }
+
+    @media (max-width: 768px) {
+        .profile-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="profile-container">
+    <div class="profile-form-card">
+        <h2>Edit Your Profile</h2>
+        <form method="post" action="{{ url_for('profile') }}">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" value="{{ current_user.username }}" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ current_user.email }}" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone</label>
+                <input type="text" id="phone" name="phone" value="{{ current_user.phone or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" value="{{ current_user.address or '' }}">
+            </div>
+            <button type="submit" class="submit-btn">Update Profile</button>
+        </form>
+    </div>
+    <div class="profile-history-card">
+        <h2>Your Upload History</h2>
+        {% if uploads %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Car</th>
+                    <th>Model</th>
+                    <th>Cost</th>
+                    <th>Severity</th>
+                    <th>Image</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for upload in uploads %}
+                <tr>
+                    <td>{{ upload.car }}</td>
+                    <td>{{ upload.model }}</td>
+                    <td>₹{{ upload.cost }}</td>
+                    <td>{{ upload.severity }}</td>
+                    <td><a href="{{ url_for('static', filename='results/' + upload.det_image) }}" target="_blank">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>You have no past uploads.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
